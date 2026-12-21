@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210" fill="none">
+  <rect width="210" height="210" rx="34" fill="#070B12"/>
+  <g transform="translate(18, 34) skewX(-11)">
+    <path fill-rule="evenodd" clip-rule="evenodd"
+      d="M 40 20 H 92 L 103 31 L 114 20 H 176 L 170 40 H 112 V 64 H 160 L 154 84 H 112 V 108 H 174 L 168 128 H 114 L 103 117 L 92 128 H 36 L 24 116 V 36 L 40 20 Z M 46 40 V 108 H 88 V 40 H 46 Z"
+      fill="#F3F1EC"/>
+    <path d="M 103 64 H 160 L 154 84 H 103 Z" fill="#3B97FF"/>
+  </g>
+</svg>
