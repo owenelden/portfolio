@@ -552,6 +552,7 @@ button:disabled {
   align-items: center;
   gap: 8px;
   padding: 4px 6px;
+  white-space: nowrap;
   font-family: 'Consolas', monospace;
   font-size: 0.82rem;
   font-weight: 700;
