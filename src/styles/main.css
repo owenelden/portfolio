@@ -784,9 +784,9 @@ html[lang="zh-CN"] .editorial-italic {
   border: 0;
   color: var(--ink);
   font: inherit;
-  padding: 24px 12px;
+  padding: 22px 14px;
   display: grid;
-  grid-template-columns: minmax(220px, 0.95fr) minmax(0, 1.35fr) 210px;
+  grid-template-columns: minmax(275px, 1.05fr) minmax(0, 1.25fr) 210px;
   align-items: center;
   gap: 16px 28px;
   text-align: left;
@@ -794,13 +794,57 @@ html[lang="zh-CN"] .editorial-italic {
 }
 
 .acc-trigger:hover {
-  padding-left: 20px;
+  padding-left: 22px;
+}
+
+.acc-org-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.acc-logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.acc-logo-badge.is-contain {
+  background: #FFFFFF;
+  padding: 6px;
+}
+
+.acc-logo-badge.is-contain img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.acc-logo-badge.is-cover {
+  background: #0A0A23;
+  padding: 0;
+}
+
+.acc-logo-badge.is-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .acc-org {
   font-family: 'BarlowCondensed', sans-serif;
   font-weight: 800;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
   line-height: 1;
   letter-spacing: 0.01em;
 }
@@ -1719,6 +1763,47 @@ html[lang="zh-CN"] .editorial-italic {
   .mobile-trigger {
     min-width: 40px;
     min-height: 40px;
+  }
+
+  .acc-trigger {
+    padding: 18px 8px;
+    gap: 10px 12px;
+  }
+
+  .acc-trigger:hover {
+    padding-left: 12px;
+  }
+
+  .acc-org-wrap {
+    gap: 10px;
+  }
+
+  .acc-logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .acc-logo-badge.is-contain {
+    padding: 4px;
+  }
+
+  .acc-org {
+    font-size: 1.38rem;
+  }
+
+  .acc-right {
+    gap: 10px;
+  }
+
+  .acc-period {
+    font-size: 0.72rem;
+  }
+
+  .acc-sign {
+    width: 28px;
+    height: 28px;
+    font-size: 0.96rem;
   }
 }
 

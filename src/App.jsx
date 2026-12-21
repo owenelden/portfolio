@@ -8,6 +8,14 @@ import InteractiveChart from './components/InteractiveChart';
 import SkillField from './components/SkillField';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
 
+const EXP_LOGOS = {
+  blibli: { src: './logos/blibli.png', mode: 'contain' },
+  binus: { src: './logos/binus.svg', mode: 'contain' },
+  hackerrank: { src: './logos/hackerrank.png', mode: 'cover' },
+  ngulik: { src: './logos/ngulik.png', mode: 'contain' },
+  fcc: { src: './logos/fcc.png', mode: 'cover' },
+};
+
 export default function App() {
   // Always default to Indonesian when entering the domain; switchable to English in the navbar
   const [lang, setLang] = useState('id');
@@ -176,7 +184,14 @@ export default function App() {
                         setOpenExpId(nextOpen);
                       }}
                     >
-                      <span className="acc-org">{item.org}</span>
+                      <span className="acc-org-wrap">
+                        {EXP_LOGOS[item.id] ? (
+                          <span className={`acc-logo-badge is-${EXP_LOGOS[item.id].mode}`} aria-hidden="true">
+                            <img src={EXP_LOGOS[item.id].src} alt="" loading="lazy" />
+                          </span>
+                        ) : null}
+                        <span className="acc-org">{item.org}</span>
+                      </span>
                       <span className="acc-role">{item.role}</span>
                       <span className="acc-right">
                         <span className="acc-period">{item.period}</span>
