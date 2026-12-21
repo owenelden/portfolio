@@ -60,7 +60,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const sectionIds = ['top', 'experience', 'work', 'skills', 'connect'];
+    const sectionIds = ['top', 'about', 'experience', 'work', 'skills', 'connect'];
     const onScroll = () => {
       const y = window.scrollY;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -156,7 +156,83 @@ export default function App() {
         {/* 1. Full-Bleed 100vh Interactive Poster Hero */}
         <HeroPoster copy={copy} theme={theme} />
 
-        {/* 2. Full-Width Minimalist Editorial Accordion: Track Record */}
+        {/* 2. Editorial About Me Spread */}
+        <section id="about" className="editorial-section is-alt">
+          <div className="container">
+            <div className="editorial-head" data-reveal>
+              <h2 className="editorial-title">
+                <span>{copy.about.titleMain}</span>{' '}
+                <em className="editorial-italic">{copy.about.titleItalic}</em>
+              </h2>
+              <p className="editorial-sub">{copy.about.subtitle}</p>
+            </div>
+
+            <div className="about-spread" data-reveal>
+              <figure className="about-portrait-col">
+                <div className="about-portrait-frame">
+                  <img
+                    src="./owen-portrait.jpg"
+                    alt={copy.about.photoAlt}
+                    width="1200"
+                    height="1500"
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption className="about-portrait-caption">
+                  <span>{copy.about.captionName}</span>
+                  <span>{copy.about.captionMeta}</span>
+                </figcaption>
+              </figure>
+
+              <div className="about-copy-col">
+                <p className="about-lead">{copy.about.lead}</p>
+                <p className="about-body">{copy.about.body}</p>
+
+                <dl className="about-facts">
+                  {copy.about.facts.map((fact) => (
+                    <div key={fact.label} className="about-fact-row">
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="about-actions">
+                  <a
+                    href="#experience"
+                    className="action-btn-primary"
+                    onMouseEnter={() => sfx.playHover()}
+                    onClick={() => sfx.playClick()}
+                  >
+                    {copy.about.ctaPrimary}
+                  </a>
+                  <a
+                    href={LINKS.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="about-inline-link"
+                    onMouseEnter={() => sfx.playHover()}
+                    onClick={() => sfx.playClick()}
+                  >
+                    LinkedIn ↗
+                  </a>
+                  <a
+                    href={LINKS.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="about-inline-link"
+                    onMouseEnter={() => sfx.playHover()}
+                    onClick={() => sfx.playClick()}
+                  >
+                    GitHub ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Full-Width Minimalist Editorial Accordion: Track Record */}
         <section id="experience" className="editorial-section">
           <div className="container">
             <div className="editorial-head" data-reveal>

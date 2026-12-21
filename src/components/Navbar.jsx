@@ -61,6 +61,7 @@ export default function Navbar({
 
   const items = [
     { id: 'top', href: '#top', label: copy.nav.home },
+    { id: 'about', href: '#about', label: copy.nav.about },
     { id: 'experience', href: '#experience', label: copy.nav.experience },
     { id: 'work', href: '#work', label: copy.nav.work },
     { id: 'skills', href: '#skills', label: copy.nav.skills },
