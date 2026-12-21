@@ -13,9 +13,9 @@ export default function HeroPoster({ copy, theme }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
-    if (!canvas || !section) return;
+    if (!canvas || !section) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
 
     // Pre-rendered organic soft radial brush stamp (160x160) for smooth 60fps fluid reveal
     const stampCanvas = document.createElement('canvas');
@@ -32,7 +32,6 @@ export default function HeroPoster({ copy, theme }) {
       stampCtx.fillRect(0, 0, 160, 160);
     }
 
-    // Offscreen 1x reveal mask + cached rich data-blueprint pattern layer
     const revealCanvas = document.createElement('canvas');
     const revealCtx = revealCanvas.getContext('2d');
     const patternCanvas = document.createElement('canvas');
@@ -53,25 +52,23 @@ export default function HeroPoster({ copy, theme }) {
       patternCanvas.height = Math.max(1, Math.floor(height));
       patternCtx.clearRect(0, 0, width, height);
 
-      // Rich sculptural wash revealed inside the painted cursor stroke (refined so typography stays crisp)
       const bgGrad = patternCtx.createLinearGradient(0, 0, width, height);
       if (isDark) {
-        bgGrad.addColorStop(0, 'rgba(22, 86, 184, 0.32)');
-        bgGrad.addColorStop(0.5, 'rgba(42, 122, 224, 0.24)');
-        bgGrad.addColorStop(1, 'rgba(14, 58, 134, 0.3)');
+        bgGrad.addColorStop(0, 'rgba(22, 86, 184, 0.34)');
+        bgGrad.addColorStop(0.5, 'rgba(42, 122, 224, 0.26)');
+        bgGrad.addColorStop(1, 'rgba(14, 58, 134, 0.32)');
       } else {
-        bgGrad.addColorStop(0, 'rgba(22, 82, 148, 0.16)');
-        bgGrad.addColorStop(0.5, 'rgba(42, 112, 196, 0.12)');
-        bgGrad.addColorStop(1, 'rgba(11, 46, 92, 0.18)');
+        bgGrad.addColorStop(0, 'rgba(22, 82, 148, 0.18)');
+        bgGrad.addColorStop(0.5, 'rgba(42, 112, 196, 0.14)');
+        bgGrad.addColorStop(1, 'rgba(11, 46, 92, 0.2)');
       }
       patternCtx.fillStyle = bgGrad;
       patternCtx.fillRect(0, 0, width, height);
 
-      // Precision coordinate telemetry grid inside the revealed zone
       const cell = 40;
       patternCtx.strokeStyle = isDark
-        ? 'rgba(140, 202, 255, 0.36)'
-        : 'rgba(16, 62, 118, 0.3)';
+        ? 'rgba(140, 202, 255, 0.42)'
+        : 'rgba(16, 62, 118, 0.34)';
       patternCtx.lineWidth = 1;
       patternCtx.beginPath();
       for (let gx = 0; gx <= width; gx += cell) {
@@ -84,10 +81,9 @@ export default function HeroPoster({ copy, theme }) {
       }
       patternCtx.stroke();
 
-      // Diagonal architectural data ticks & intersection anchors
       patternCtx.fillStyle = isDark
-        ? 'rgba(215, 238, 255, 0.68)'
-        : 'rgba(11, 34, 68, 0.62)';
+        ? 'rgba(215, 238, 255, 0.72)'
+        : 'rgba(11, 34, 68, 0.64)';
       for (let gx = cell; gx < width; gx += cell * 2) {
         for (let gy = cell; gy < height; gy += cell * 2) {
           patternCtx.fillRect(gx - 2, gy - 2, 4, 4);
@@ -98,6 +94,7 @@ export default function HeroPoster({ copy, theme }) {
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = section.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
       width = rect.width;
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -111,151 +108,157 @@ export default function HeroPoster({ copy, theme }) {
     resize();
     window.addEventListener('resize', resize);
 
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => resize());
+      ro.observe(section);
+    }
+
     const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      const p = pointerRef.current;
-      const isDark = theme === 'dark';
-      const now = performance.now();
+      if (width > 10 && height > 10) {
+        ctx.clearRect(0, 0, width, height);
+        const p = pointerRef.current;
+        const isDark = theme === 'dark';
+        const now = performance.now();
 
-      // Fluid painterly trail lifetime (1.15s organic fade)
-      const trail = trailRef.current;
-      while (trail.length > 0 && now - trail[0].born > 1150) {
-        trail.shift();
-      }
+        const trail = trailRef.current;
+        while (trail.length > 0 && now - trail[0].born > 1150) {
+          trail.shift();
+        }
 
-      // Layer 1: Calm flowing magnetic data-contour field
-      const ribbonCount = 20;
-      for (let i = 0; i < ribbonCount; i++) {
-        const ratio = i / (ribbonCount - 1);
-        const yBase = height * (0.12 + ratio * 0.76);
-        ctx.beginPath();
+        // Layer 1: Flowing magnetic data-contour field (clear even on low-contrast TN lab monitors)
+        const ribbonCount = 20;
+        for (let i = 0; i < ribbonCount; i++) {
+          const ratio = i / (ribbonCount - 1);
+          const yBase = height * (0.12 + ratio * 0.76);
+          ctx.beginPath();
 
-        for (let x = 0; x <= width; x += 28) {
-          let y =
-            yBase +
-            Math.sin(x * 0.0038 + t * 0.85 + i * 0.34) * 30 +
-            Math.cos(x * 0.0072 - t * 0.52 + i * 0.19) * 12;
+          for (let x = 0; x <= width; x += 26) {
+            let y =
+              yBase +
+              Math.sin(x * 0.0038 + t * 0.85 + i * 0.34) * 30 +
+              Math.cos(x * 0.0072 - t * 0.52 + i * 0.19) * 12;
+
+            if (p.active) {
+              const dx = x - p.x;
+              const dy = y - p.y;
+              const dist = Math.hypot(dx, dy);
+              const radius = 250;
+              if (dist < radius) {
+                const force = (1 - dist / radius) ** 2;
+                y += (dy >= 0 ? 1 : -1) * force * 58 + p.vy * force * 1.45;
+              }
+            }
+
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+
+          const isAccent = i === 5 || i === 10 || i === 15;
+          if (isDark) {
+            ctx.strokeStyle = isAccent
+              ? 'rgba(72, 162, 255, 0.52)'
+              : `rgba(215, 232, 250, ${0.11 + (i % 3) * 0.03})`;
+          } else {
+            ctx.strokeStyle = isAccent
+              ? 'rgba(22, 82, 148, 0.42)'
+              : `rgba(12, 25, 42, ${0.1 + (i % 3) * 0.025})`;
+          }
+          ctx.lineWidth = isAccent ? 1.65 : 1;
+          ctx.stroke();
+        }
+
+        // Layer 2: Fluid cursor / touch brush-reveal trail + live spotlight
+        if (revealCtx && (trail.length > 0 || p.active)) {
+          revealCtx.globalCompositeOperation = 'source-over';
+          revealCtx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < trail.length; i++) {
+            const pt = trail[i];
+            const life = Math.max(0, 1 - (now - pt.born) / 1150);
+            const radius = (94 + pt.speed * 1.45) * (0.48 + life * 0.52);
+            revealCtx.globalAlpha = life * 0.95;
+            revealCtx.drawImage(stampCanvas, pt.x - radius, pt.y - radius, radius * 2, radius * 2);
+          }
 
           if (p.active) {
-            const dx = x - p.x;
-            const dy = y - p.y;
-            const dist = Math.hypot(dx, dy);
-            const radius = 250;
-            if (dist < radius) {
-              const force = (1 - dist / radius) ** 2;
-              y += (dy >= 0 ? 1 : -1) * force * 58 + p.vy * force * 1.45;
+            const r = 122;
+            revealCtx.globalAlpha = 0.82;
+            revealCtx.drawImage(stampCanvas, p.x - r, p.y - r, r * 2, r * 2);
+          }
+
+          revealCtx.globalAlpha = 1;
+          revealCtx.globalCompositeOperation = 'source-in';
+          revealCtx.drawImage(patternCanvas, 0, 0);
+
+          revealCtx.globalCompositeOperation = 'source-atop';
+          for (let i = 0; i < 9; i++) {
+            const yBase = height * (0.14 + (i / 8) * 0.72);
+            revealCtx.beginPath();
+            for (let x = 0; x <= width; x += 28) {
+              const y =
+                yBase +
+                Math.sin(x * 0.0052 + t * 1.2 + i * 0.5) * 26 +
+                Math.cos(x * 0.01 - t * 0.75 + i * 0.3) * 10;
+              if (x === 0) revealCtx.moveTo(x, y);
+              else revealCtx.lineTo(x, y);
             }
+            revealCtx.strokeStyle = isDark
+              ? 'rgba(170, 222, 255, 0.92)'
+              : 'rgba(12, 56, 110, 0.88)';
+            revealCtx.lineWidth = 1.8;
+            revealCtx.stroke();
           }
+          revealCtx.globalCompositeOperation = 'source-over';
 
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          ctx.drawImage(revealCanvas, 0, 0, width, height);
         }
 
-        const isAccent = i === 5 || i === 10 || i === 15;
-        if (isDark) {
-          ctx.strokeStyle = isAccent
-            ? 'rgba(59, 151, 255, 0.36)'
-            : `rgba(220, 232, 245, ${0.05 + (i % 3) * 0.02})`;
-        } else {
-          ctx.strokeStyle = isAccent
-            ? 'rgba(22, 82, 148, 0.3)'
-            : `rgba(12, 25, 42, ${0.055 + (i % 3) * 0.02})`;
-        }
-        ctx.lineWidth = isAccent ? 1.5 : 0.85;
-        ctx.stroke();
-      }
-
-      // Layer 2: Fluid cursor brush-reveal trail + live cursor spotlight
-      if (revealCtx && (trail.length > 0 || p.active) && !reduced) {
-        revealCtx.globalCompositeOperation = 'source-over';
-        revealCtx.clearRect(0, 0, width, height);
-
-        // Smooth connected fluid brush strokes along trail
-        for (let i = 0; i < trail.length; i++) {
-          const pt = trail[i];
-          const life = Math.max(0, 1 - (now - pt.born) / 1150);
-          const radius = (98 + pt.speed * 1.55) * (0.48 + life * 0.52);
-          revealCtx.globalAlpha = life * 0.96;
-          revealCtx.drawImage(stampCanvas, pt.x - radius, pt.y - radius, radius * 2, radius * 2);
-        }
-
-        // Persistent gentle spotlight right under active resting cursor
+        // Layer 3: Precision cursor / touch focus ring & coordinate ticks
         if (p.active) {
-          const r = 128;
-          revealCtx.globalAlpha = 0.85;
-          revealCtx.drawImage(stampCanvas, p.x - r, p.y - r, r * 2, r * 2);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 74, 0, Math.PI * 2);
+          ctx.strokeStyle = isDark ? 'rgba(130, 198, 255, 0.34)' : 'rgba(22, 82, 148, 0.3)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(p.x - 98, p.y);
+          ctx.lineTo(p.x - 66, p.y);
+          ctx.moveTo(p.x + 66, p.y);
+          ctx.lineTo(p.x + 98, p.y);
+          ctx.moveTo(p.x, p.y - 98);
+          ctx.lineTo(p.x, p.y - 66);
+          ctx.moveTo(p.x, p.y + 66);
+          ctx.lineTo(p.x, p.y + 98);
+          ctx.strokeStyle = isDark ? 'rgba(160, 215, 255, 0.46)' : 'rgba(22, 82, 148, 0.38)';
+          ctx.stroke();
         }
 
-        revealCtx.globalAlpha = 1;
-        revealCtx.globalCompositeOperation = 'source-in';
-        revealCtx.drawImage(patternCanvas, 0, 0);
-
-        // Luminous contour filaments revealed only inside the painted brush path (source-atop preserves mask)
-        revealCtx.globalCompositeOperation = 'source-atop';
-        for (let i = 0; i < 9; i++) {
-          const yBase = height * (0.14 + (i / 8) * 0.72);
-          revealCtx.beginPath();
-          for (let x = 0; x <= width; x += 28) {
-            const y =
-              yBase +
-              Math.sin(x * 0.0052 + t * 1.2 + i * 0.5) * 26 +
-              Math.cos(x * 0.01 - t * 0.75 + i * 0.3) * 10;
-            if (x === 0) revealCtx.moveTo(x, y);
-            else revealCtx.lineTo(x, y);
-          }
-          revealCtx.strokeStyle = isDark
-            ? 'rgba(170, 222, 255, 0.95)'
-            : 'rgba(12, 56, 110, 0.92)';
-          revealCtx.lineWidth = 1.9;
-          revealCtx.stroke();
-        }
-        revealCtx.globalCompositeOperation = 'source-over';
-
-        ctx.drawImage(revealCanvas, 0, 0, width, height);
+        p.vx *= 0.88;
+        p.vy *= 0.88;
       }
 
-      // Layer 3: Precision cursor focus ring & coordinate ticks
-      if (p.active) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 76, 0, Math.PI * 2);
-        ctx.strokeStyle = isDark ? 'rgba(130, 198, 255, 0.3)' : 'rgba(22, 82, 148, 0.28)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(p.x - 102, p.y);
-        ctx.lineTo(p.x - 68, p.y);
-        ctx.moveTo(p.x + 68, p.y);
-        ctx.lineTo(p.x + 102, p.y);
-        ctx.moveTo(p.x, p.y - 102);
-        ctx.lineTo(p.x, p.y - 68);
-        ctx.moveTo(p.x, p.y + 68);
-        ctx.lineTo(p.x, p.y + 102);
-        ctx.strokeStyle = isDark ? 'rgba(160, 215, 255, 0.42)' : 'rgba(22, 82, 148, 0.36)';
-        ctx.stroke();
-      }
-
-      p.vx *= 0.88;
-      p.vy *= 0.88;
-
+      // Still keep interactive pointer/touch loop alive even when OS animation setting is reduced
       if (!reduced) {
         t += 0.012;
-        rafId = window.requestAnimationFrame(draw);
       }
+      rafId = window.requestAnimationFrame(draw);
     };
 
-    draw();
+    rafId = window.requestAnimationFrame(draw);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      if (ro) ro.disconnect();
     };
   }, [theme]);
 
-  const handleMove = (e) => {
+  const updatePointer = (clientX, clientY) => {
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
     const prev = pointerRef.current;
     const vx = x - (prev.active ? prev.x : x);
     const vy = y - (prev.active ? prev.y : y);
@@ -294,13 +297,27 @@ export default function HeroPoster({ copy, theme }) {
     prevNearRef.current = -1;
   };
 
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (touch) updatePointer(touch.clientX, touch.clientY);
+  };
+
+  const handleTouchMove = (e) => {
+    const touch = e.touches?.[0];
+    if (touch) updatePointer(touch.clientX, touch.clientY);
+  };
+
   return (
     <section
       id="top"
       ref={sectionRef}
       className="hero-poster"
-      onMouseMove={handleMove}
+      onMouseMove={(e) => updatePointer(e.clientX, e.clientY)}
       onMouseLeave={handleLeave}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleLeave}
+      onTouchCancel={handleLeave}
     >
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
 
@@ -310,6 +327,16 @@ export default function HeroPoster({ copy, theme }) {
         aria-hidden="true"
       />
 
+      <div className="hero-poster-center">
+        <div className="hero-italic-badge">{copy.hero.italicTag}</div>
+        <h1 className="hero-monumental">
+          <span className="monument-top">OWEN</span>
+          <span className="monument-bottom">ELDEN</span>
+        </h1>
+        <p className="hero-canvas-hint">{copy.hero.canvasHint}</p>
+      </div>
+
+      {/* Desktop: floating coordinate anchors around poster; Mobile: clean 2x2 strip */}
       <div className="hero-pulses" aria-hidden="true">
         {copy.hero.pulses.map((pulse, idx) => (
           <div
@@ -321,15 +348,6 @@ export default function HeroPoster({ copy, theme }) {
             <span className="pulse-text">{pulse.label}</span>
           </div>
         ))}
-      </div>
-
-      <div className="hero-poster-center">
-        <div className="hero-italic-badge">{copy.hero.italicTag}</div>
-        <h1 className="hero-monumental">
-          <span className="monument-top">OWEN</span>
-          <span className="monument-bottom">ELDEN</span>
-        </h1>
-        <p className="hero-canvas-hint">{copy.hero.canvasHint}</p>
       </div>
 
       <div className="hero-footer-bar">

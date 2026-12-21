@@ -497,16 +497,19 @@ button:disabled {
   color: var(--accent);
 }
 
-/* 3. Full-Bleed 100vh Interactive Poster Hero */
+/* 3. Full-Bleed 100svh/100dvh Interactive Poster Hero */
 .hero-poster {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 108px 24px 86px;
+  padding: 96px 24px 92px;
   overflow: hidden;
+  touch-action: pan-y;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1526,7 +1529,46 @@ html[lang="zh-CN"] .editorial-italic {
     order: 3;
   }
 
+  .hero-poster {
+    justify-content: space-between;
+    padding: 94px 20px 28px;
+    gap: 24px;
+  }
+
+  .hero-poster-center {
+    margin-top: auto;
+  }
+
+  .hero-pulses {
+    position: relative;
+    inset: auto;
+    z-index: 6;
+    width: min(100%, 440px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    justify-items: center;
+    margin-top: 8px;
+  }
+
+  .hero-pulse-node {
+    position: static;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    font-size: 0.72rem;
+    padding: 4px 2px;
+    opacity: 0.84;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+
   .hero-footer-bar {
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    margin-top: auto;
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
@@ -1535,10 +1577,6 @@ html[lang="zh-CN"] .editorial-italic {
 
   .hero-corner-right {
     text-align: center;
-  }
-
-  .hero-pulses {
-    display: none;
   }
 }
 
@@ -1568,7 +1606,8 @@ html[lang="zh-CN"] .editorial-italic {
 
   .skill-stage {
     height: auto;
-    padding: 8px 0;
+    padding: 10px 0 18px;
+    overflow: visible;
   }
 
   .skill-canvas {
@@ -1577,29 +1616,52 @@ html[lang="zh-CN"] .editorial-italic {
 
   .skill-nodes-layer {
     position: static;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+    justify-items: center;
   }
 
   .skill-node {
     position: relative;
-    transform: none;
-    width: 56px;
-    height: 56px;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .skill-node-orb {
-    width: 54px;
-    height: 54px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .skill-node-orb svg {
+    width: 30px;
+    height: 30px;
   }
 
   .skill-node-tip {
-    display: none;
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    display: block;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    opacity: 0.85;
   }
 
   .skill-node:hover,
   .skill-node.is-selected {
+    transform: none !important;
+  }
+
+  .skill-node.is-selected .skill-node-orb {
     transform: scale(1.08);
   }
 

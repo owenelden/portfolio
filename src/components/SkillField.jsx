@@ -45,88 +45,98 @@ export default function SkillField({ copy, theme }) {
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
       width = rect.width;
       height = rect.height;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
     window.addEventListener('resize', resize);
 
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => resize());
+      ro.observe(wrap);
+    }
+
     const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      const isDark = theme === 'dark';
-      const pts = copy.nodes.map((node, i) => {
-        const c = COORDS[i % COORDS.length];
-        const driftX = reduced ? 0 : Math.sin(t * 0.7 + i * 1.1) * 5;
-        const driftY = reduced ? 0 : Math.cos(t * 0.6 + i * 0.9) * 5;
-        return {
-          ...node,
-          x: c.x * width + driftX,
-          y: c.y * height + driftY,
-          active: category === 'all' || node.cat === category,
-        };
-      });
+      if (width > 10 && height > 10) {
+        ctx.clearRect(0, 0, width, height);
+        const isDark = theme === 'dark';
+        const pts = copy.nodes.map((node, i) => {
+          const c = COORDS[i % COORDS.length];
+          const driftX = reduced ? 0 : Math.sin(t * 0.7 + i * 1.1) * 5;
+          const driftY = reduced ? 0 : Math.cos(t * 0.6 + i * 0.9) * 5;
+          return {
+            ...node,
+            x: c.x * width + driftX,
+            y: c.y * height + driftY,
+            active: category === 'all' || node.cat === category,
+          };
+        });
 
-      // Relational connection filaments between nodes in the same category or near cursor
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const a = pts[i];
-          const b = pts[j];
-          const sameCat = a.cat === b.cat;
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if ((sameCat && dist < width * 0.42) || dist < width * 0.2) {
-            const bothActive = a.active && b.active;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            if (isDark) {
-              ctx.strokeStyle = bothActive
-                ? sameCat
-                  ? 'rgba(84, 170, 255, 0.44)'
-                  : 'rgba(220, 232, 246, 0.16)'
-                : 'rgba(220, 232, 246, 0.04)';
-            } else {
-              ctx.strokeStyle = bothActive
-                ? sameCat
-                  ? 'rgba(22, 82, 148, 0.38)'
-                  : 'rgba(13, 31, 51, 0.14)'
-                : 'rgba(13, 31, 51, 0.04)';
+        // Relational connection filaments between nodes (clear even on low-contrast lab monitors)
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const a = pts[i];
+            const b = pts[j];
+            const sameCat = a.cat === b.cat;
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if ((sameCat && dist < width * 0.42) || dist < width * 0.2) {
+              const bothActive = a.active && b.active;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              if (isDark) {
+                ctx.strokeStyle = bothActive
+                  ? sameCat
+                    ? 'rgba(92, 178, 255, 0.56)'
+                    : 'rgba(210, 228, 248, 0.24)'
+                  : 'rgba(210, 228, 248, 0.06)';
+              } else {
+                ctx.strokeStyle = bothActive
+                  ? sameCat
+                    ? 'rgba(22, 82, 148, 0.48)'
+                    : 'rgba(13, 31, 51, 0.2)'
+                  : 'rgba(13, 31, 51, 0.05)';
+              }
+              ctx.lineWidth = sameCat && bothActive ? 1.65 : 1.1;
+              ctx.stroke();
             }
-            ctx.lineWidth = sameCat && bothActive ? 1.5 : 1;
-            ctx.stroke();
           }
-        }
 
-        // Magnetic tether from cursor to nearby active nodes
-        const m = mouseRef.current;
-        if (m.active && pts[i].active) {
-          const md = Math.hypot(pts[i].x - m.x, pts[i].y - m.y);
-          if (md < 180) {
-            ctx.beginPath();
-            ctx.moveTo(m.x, m.y);
-            ctx.lineTo(pts[i].x, pts[i].y);
-            ctx.strokeStyle = isDark
-              ? `rgba(71, 158, 255, ${(1 - md / 180) * 0.55})`
-              : `rgba(22, 82, 148, ${(1 - md / 180) * 0.45})`;
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
+          // Magnetic tether from cursor to nearby active nodes
+          const m = mouseRef.current;
+          if (m.active && pts[i].active) {
+            const md = Math.hypot(pts[i].x - m.x, pts[i].y - m.y);
+            if (md < 190) {
+              ctx.beginPath();
+              ctx.moveTo(m.x, m.y);
+              ctx.lineTo(pts[i].x, pts[i].y);
+              ctx.strokeStyle = isDark
+                ? `rgba(100, 184, 255, ${(1 - md / 190) * 0.7})`
+                : `rgba(22, 82, 148, ${(1 - md / 190) * 0.55})`;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
           }
         }
       }
 
       if (!reduced) {
         t += 0.015;
-        rafId = window.requestAnimationFrame(draw);
       }
+      rafId = window.requestAnimationFrame(draw);
     };
 
-    draw();
+    rafId = window.requestAnimationFrame(draw);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      if (ro) ro.disconnect();
     };
   }, [category, theme, copy.nodes]);
 
