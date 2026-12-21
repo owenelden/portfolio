@@ -10,7 +10,7 @@ import CaseStudyDrawer from './components/CaseStudyDrawer';
 
 const EXP_LOGOS = {
   blibli: { src: './logos/blibli.png', mode: 'contain' },
-  binus: { src: './logos/binus.svg', mode: 'contain' },
+  binus: { src: './logos/binus.png', mode: 'contain-tight' },
   hackerrank: { src: './logos/hackerrank.png', mode: 'cover' },
   ngulik: { src: './logos/ngulik.png', mode: 'contain' },
   fcc: { src: './logos/fcc.png', mode: 'cover' },

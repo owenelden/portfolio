@@ -822,7 +822,13 @@ html[lang="zh-CN"] .editorial-italic {
   padding: 6px;
 }
 
-.acc-logo-badge.is-contain img {
+.acc-logo-badge.is-contain-tight {
+  background: #FFFFFF;
+  padding: 4px;
+}
+
+.acc-logo-badge.is-contain img,
+.acc-logo-badge.is-contain-tight img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1786,6 +1792,10 @@ html[lang="zh-CN"] .editorial-italic {
 
   .acc-logo-badge.is-contain {
     padding: 4px;
+  }
+
+  .acc-logo-badge.is-contain-tight {
+    padding: 3px;
   }
 
   .acc-org {
